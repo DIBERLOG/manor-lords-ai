@@ -1,183 +1,250 @@
-# Manor Lords Local AI Agent
+<div align="center">
 
-Desktop control app for an external local AI agent that can observe `Manor Lords`, estimate game state from the screen, explain its decisions, and execute basic scripted actions through mouse automation.
+# Manor Lords AI Agent
+### Локальный AI-агент для Manor Lords с GUI, OCR, Ollama и автодействиями
 
-## What this is
+External desktop agent for `Manor Lords` that can read HUD state, detect alerts, plan actions with `Ollama + Qwen3 8B`, and execute build actions through a separate control window.
 
-- External desktop agent, not an in-process game mod
-- Safe starter architecture for experimentation
-- Rule-based planner with clear extension points for a local LLM later
+---
 
-## Current Scope
+[![💾 GitHub](https://img.shields.io/badge/💾_GitHub-manor--lords--ai-black?style=for-the-badge&logo=github)](https://github.com/DIBERLOG/manor-lords-ai)
+[![🪟 Windows EXE](https://img.shields.io/badge/🪟_Windows-Desktop_EXE-0078D6?style=for-the-badge)](https://github.com/DIBERLOG/manor-lords-ai)
+[![🤖 Ollama](https://img.shields.io/badge/🤖_Local_LLM-Ollama_+_Qwen3_8B-111111?style=for-the-badge)](https://ollama.com/)
+[![🐍 Python](https://img.shields.io/badge/🐍_Python-Desktop_Automation-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
-- Capture the game window region
-- Read resource counters from the HUD
-- Show current state, logs, and AI decisions in a separate GUI window
-- Use local `Ollama + Qwen3 8B` as a planner with rule-based fallback
-- Execute scripted build sequences with mouse clicks
-- Run in dry-run, single-step, and loop modes
+</div>
 
-## Why this approach
+---
 
-`Manor Lords` does not expose a stable official modding API for deep AI control, so the practical first version is:
+## 🇷🇺 Русская версия
 
-1. Observe the game from the outside
-2. Convert observations into a compact state
-3. Choose the next action with deterministic rules
-4. Execute clicks through desktop automation
+### 🚀 Что это такое
 
-Once that works, a local model can be added as a high-level planner instead of giving the model raw control.
+`Manor Lords AI Agent` это внешний desktop-агент, а не внутриигровой мод.  
+Он наблюдает за окном игры, считывает ресурсы и красные уведомления, показывает диагностику в отдельном GUI и в `live`-режиме может сам выполнять действия: открывать меню, выбирать карточки и ставить здания.
 
-## Install
+### ✨ Основные возможности
 
-```bash
+✅ **Отдельное окно управления**  
+Есть GUI с логами, состоянием, последними решениями ИИ, таблицей проблем и переключением `RU / EN`.
+
+✅ **Считывание состояния HUD**  
+Агент читает еду, дрова, брёвна, свободное жильё и общую уверенность OCR.
+
+✅ **Считывание красных событий**  
+Агент пытается распознавать красные алерты вроде бездомности, нехватки еды и топлива.
+
+✅ **Локальный LLM planner**  
+Поддерживается `Ollama + Qwen3 8B`. ИИ может учитывать твою цель, проблемы поселения и выбирать следующее действие.
+
+✅ **Автоматическое выполнение действий**  
+В `Live One Step` и `Live Loop` агент сам кликает, открывает меню строительства и ставит здания.
+
+✅ **История решений**  
+Все решения сохраняются в `jsonl/txt`, а также показываются в GUI.
+
+✅ **Калибровка зон интерфейса**  
+Есть отдельные утилиты для калибровки кадра и зоны красных уведомлений.
+
+### 🧱 Технологический стек
+
+| Раздел | Технологии |
+|--------|-------------|
+| 🖥️ GUI | Tkinter |
+| 👁️ Захват окна | MSS, PrintWindow, PyGetWindow |
+| 🔍 OCR / CV | OpenCV, Tesseract OCR |
+| 🤖 Локальный ИИ | Ollama, Qwen3 8B |
+| 🧠 Planner | Rule-based + LLM fallback / priority |
+| 🖱️ Автодействия | PyAutoGUI |
+| 📦 Сборка | PyInstaller |
+
+### 🛠️ Быстрый старт
+
+1. Создай окружение:
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate
+.\.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Paths
+2. Подготовь конфиг:
 
-Project root:
-
-```text
-C:\Users\angel\OneDrive\Desktop\MOd_foe_steam
-```
-
-GUI launcher from source:
-
-```bash
-python -m manor_ai --gui
-```
-
-Built Windows exe:
-
-```text
-C:\Users\angel\OneDrive\Desktop\MOd_foe_steam\dist\ManorLordsAI.exe
-```
-
-Ollama binary:
-
-```text
-C:\Users\angel\AppData\Local\Programs\Ollama\ollama.exe
-```
-
-Ollama model store:
-
-```text
-C:\Users\angel\.ollama\models
-```
-
-## Configure
-
-Copy the example config:
-
-```bash
+```powershell
 copy config.example.json config.json
 ```
 
-Then edit `config.json`:
+3. Запусти GUI:
 
-- Set the capture region for your game window
-- Set `capture_window_title` if you want reliable window capture even when the game is behind other windows
-- Set OCR regions for food, firewood, timber, and housing
-- Set click positions for UI buttons, build tabs, card slots, and placement points
-- Tune thresholds for your current save and screen scale
-
-## Run
-
-Dry run:
-
-```bash
-python -m manor_ai --config config.json --dry-run
-```
-
-GUI:
-
-```bash
+```powershell
 python -m manor_ai --gui
 ```
 
-Windows exe after build:
-
-```text
-dist\ManorLordsAI.exe
-```
-
-With local LLM planner through Ollama:
-
-- Set `"llm": { "enabled": true, "model": "qwen3:8b" }` in `config.json`
-- The agent will try the LLM planner first and fall back to rules on errors
-- Ollama installs to `C:\Users\angel\AppData\Local\Programs\Ollama\ollama.exe` by default
-- The model cache is usually under `C:\Users\angel\.ollama\models`
-
-Safe single-step dry run:
-
-```bash
-python -m manor_ai --config config.json --dry-run --single-step
-```
-
-Safe single-step live run with a 3-second confirmation window:
-
-```bash
-python -m manor_ai --config config.json --single-step --confirm-delay 3
-```
-
-Live mode:
-
-```bash
-python -m manor_ai --config config.json
-```
-
-Build the Windows exe:
+4. Или собери `exe`:
 
 ```powershell
 .\build_gui.ps1
 ```
 
-Alternative spec-based build:
+### 📁 Важные пути
 
-```bash
-.\build.ps1
+- Проект: `C:\Users\angel\OneDrive\Desktop\MOd_foe_steam`
+- GUI exe: `C:\Users\angel\OneDrive\Desktop\MOd_foe_steam\dist\ManorLordsAI.exe`
+- Ollama: `C:\Users\angel\AppData\Local\Programs\Ollama\ollama.exe`
+- Кэш моделей Ollama: `C:\Users\angel\.ollama\models`
+
+### 🎮 Режимы работы
+
+- `Probe Dry-Run` — безопасная проверка цикла без реальных кликов.
+- `Dry Single-Step` — один шаг анализа без действий в игре.
+- `Live Single-Step` — один реальный шаг с задержкой подтверждения.
+- `Dry Loop` — непрерывное планирование без кликов.
+- `Live Loop` — непрерывное автодействие в игре.
+
+### ⚠️ Ограничения
+
+- OCR зависит от масштаба интерфейса и качества калибровки.
+- Координаты карточек строительства и placement points зависят от разрешения и камеры.
+- Красные уведомления пока читаются эвристически, поэтому иногда могут определяться неточно.
+- Для стабильного `live`-режима нужен хорошо видимый HUD и корректный `config.json`.
+
+### 📊 Структура проекта
+
+```mermaid
+graph TD
+    A["GUI / EXE"] --> B["Screen Capture"]
+    B --> C["Vision + OCR"]
+    C --> D["HUD State"]
+    C --> E["Red Alerts"]
+    D --> F["Rule Planner"]
+    D --> G["Ollama / Qwen3 8B"]
+    E --> F
+    F --> H["Action Decision"]
+    G --> H
+    H --> I["Input Actuator"]
+    I --> J["Clicks / Building"]
+    H --> K["History JSONL / TXT"]
 ```
 
-The packaged app is written to `dist\ManorLordsAI.exe`.
+---
 
-Capture a calibration screenshot:
+## 🇬🇧 English Version
 
-```bash
-python -m manor_ai.calibrate --config config.json --output calibration.png
+### 🚀 What It Is
+
+`Manor Lords AI Agent` is an external desktop agent, not an in-game mod.  
+It watches the game window, reads HUD resources and red alerts, shows diagnostics in a separate GUI, and in `live` mode can execute actions on its own by opening menus, selecting cards, and placing buildings.
+
+### ✨ Core Features
+
+✅ **Separate control window**  
+Desktop GUI with logs, current state, latest AI decisions, problem tables, and `RU / EN` switching.
+
+✅ **HUD state extraction**  
+Reads food, firewood, timber, free housing, and OCR confidence from the game UI.
+
+✅ **Red alert detection**  
+Attempts to recognize red warnings such as homelessness, food issues, or fuel shortages.
+
+✅ **Local LLM planner**  
+Supports `Ollama + Qwen3 8B`. The model can consider your objective, current problems, and choose the next action.
+
+✅ **Automatic action execution**  
+In `Live One Step` and `Live Loop`, the agent can click through build menus and place buildings automatically.
+
+✅ **Decision history**  
+All AI decisions are stored in `jsonl/txt` files and shown in the GUI.
+
+✅ **Calibration tools**  
+Includes utilities for frame calibration and red-alert region calibration.
+
+### 🧱 Tech Stack
+
+| Area | Technologies |
+|------|--------------|
+| 🖥️ GUI | Tkinter |
+| 👁️ Window Capture | MSS, PrintWindow, PyGetWindow |
+| 🔍 OCR / CV | OpenCV, Tesseract OCR |
+| 🤖 Local AI | Ollama, Qwen3 8B |
+| 🧠 Planning | Rule-based + LLM priority / fallback |
+| 🖱️ Automation | PyAutoGUI |
+| 📦 Packaging | PyInstaller |
+
+### 🛠️ Quick Start
+
+1. Create the environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-Use the screenshot to measure the exact UI rectangles and click points you need in `config.json`.
+2. Prepare the config:
 
-## Structure
+```powershell
+copy config.example.json config.json
+```
 
-- `manor_ai/config.py`: config schema and loader
-- `manor_ai/capture.py`: screen capture
-- `manor_ai/vision.py`: OCR and state extraction
-- `manor_ai/state.py`: state model and action model
-- `manor_ai/planner.py`: decision logic
-- `manor_ai/llm_planner.py`: Ollama/Qwen3 planner
-- `manor_ai/actuator.py`: mouse control
-- `manor_ai/agent.py`: control loop
-- `manor_ai/calibrate.py`: save a frame for UI calibration
-- `manor_ai/__main__.py`: CLI entrypoint
-- `manor_ai/gui.py`: desktop control window
-- `build_gui.ps1`: one-file Windows packaging script
-- `build.ps1`: spec-based Windows packaging script
+3. Launch the GUI:
 
-## Practical limits
+```powershell
+python -m manor_ai --gui
+```
 
-- OCR needs calibration for your UI scale and language
-- Build-menu tabs and card slots still need per-save calibration
-- Building placement still needs fixed or semi-fixed camera assumptions
-- This will break after UI changes unless regions are updated
-- Anti-cheat or input restrictions in other games may block automation
+4. Or build the Windows executable:
 
-## Next steps
+```powershell
+.\build_gui.ps1
+```
 
-- Tighten click calibration for every build-menu tab/card
-- Add save/load profiles for different resolutions
-- Persist decision history to a JSONL session log
-- Add template matching for buttons and alerts
+### 📁 Important Paths
+
+- Project root: `C:\Users\angel\OneDrive\Desktop\MOd_foe_steam`
+- GUI executable: `C:\Users\angel\OneDrive\Desktop\MOd_foe_steam\dist\ManorLordsAI.exe`
+- Ollama binary: `C:\Users\angel\AppData\Local\Programs\Ollama\ollama.exe`
+- Ollama model cache: `C:\Users\angel\.ollama\models`
+
+### 🎮 Modes
+
+- `Probe Dry-Run` — safe probe without real clicks.
+- `Dry Single-Step` — one planning cycle without interacting with the game.
+- `Live Single-Step` — one real action with a confirmation delay.
+- `Dry Loop` — continuous planning without clicking.
+- `Live Loop` — continuous autonomous in-game actions.
+
+### ⚠️ Practical Limits
+
+- OCR quality depends on UI scale and calibration quality.
+- Build-card coordinates and placement points depend on resolution and camera position.
+- Red alert recognition is heuristic for now, so detection may be imperfect.
+- Stable `live` mode requires a clearly visible HUD and a well-tuned `config.json`.
+
+### 📊 Project Structure
+
+```mermaid
+graph TD
+    A["GUI / EXE"] --> B["Screen Capture"]
+    B --> C["Vision + OCR"]
+    C --> D["HUD State"]
+    C --> E["Red Alerts"]
+    D --> F["Rule Planner"]
+    D --> G["Ollama / Qwen3 8B"]
+    E --> F
+    F --> H["Action Decision"]
+    G --> H
+    H --> I["Input Actuator"]
+    I --> J["Clicks / Building"]
+    H --> K["History JSONL / TXT"]
+```
+
+---
+
+<div align="center">
+
+### 📌 Repository
+
+This project is available here:  
+[https://github.com/DIBERLOG/manor-lords-ai](https://github.com/DIBERLOG/manor-lords-ai)
+
+</div>
