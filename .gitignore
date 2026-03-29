@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Local config and logs
+config.local.json
+config.json
+*.log
+
+# Generated analysis artifacts
+*_crop.png
+*_proc.png
+*_guess.png
+*_guess_proc.png
+*_num_proc.png
+cluster_*.png
+left_*.png
+ocr_*.png
+test_*.png
+timber_component_*.png
+housing_narrow_*.png
+latest_*.png
+build_menu_crop.png
+calibration*.png
+alert_calibration.png
+alert_mask.png
+capture_from_module.png
+city_capture.png

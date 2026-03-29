@@ -1,0 +1,61 @@
+{
+  "capture_region": {
+    "left": 0,
+    "top": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "capture_window_title": "Manor Lords",
+  "poll_interval_seconds": 2.0,
+  "resource_regions": {
+    "food": { "left": 1450, "top": 30, "width": 90, "height": 30 },
+    "firewood": { "left": 1545, "top": 30, "width": 90, "height": 30 },
+    "timber": { "left": 1640, "top": 30, "width": 90, "height": 30 },
+    "housing_free": { "left": 1735, "top": 30, "width": 90, "height": 30 }
+  },
+  "top_bar_regions": {
+    "right_resources": { "left": 1460, "top": 8, "width": 680, "height": 64 },
+    "housing_free": { "left": 550, "top": 15, "width": 100, "height": 50 }
+  },
+  "top_bar_slots": {
+    "timber": 3,
+    "firewood": 2,
+    "food": 0
+  },
+  "alert_regions": {
+    "notifications": { "left": 760, "top": 90, "width": 420, "height": 220 }
+  },
+  "llm": {
+    "enabled": false,
+    "endpoint": "http://127.0.0.1:11434/api/generate",
+    "model": "qwen3:8b",
+    "timeout_seconds": 60.0,
+    "temperature": 0.2
+  },
+  "thresholds": {
+    "food_min": 15,
+    "firewood_min": 12,
+    "timber_min": 8,
+    "housing_free_min": 2
+  },
+  "actions": {
+    "open_build_menu": { "x": 100, "y": 980 },
+    "tab_forestry": { "x": 900, "y": 950 },
+    "tab_housing": { "x": 1020, "y": 950 },
+    "build_hunting_camp": { "x": 160, "y": 780 },
+    "build_woodcutter": { "x": 250, "y": 780 },
+    "build_logging_camp": { "x": 340, "y": 780 },
+    "build_burgage_plot": { "x": 430, "y": 780 },
+    "card_slot_1": { "x": 160, "y": 780 },
+    "card_slot_2": { "x": 250, "y": 780 },
+    "card_slot_3": { "x": 340, "y": 780 },
+    "card_slot_4": { "x": 430, "y": 780 },
+    "card_slot_5": { "x": 520, "y": 780 },
+    "card_slot_6": { "x": 610, "y": 780 },
+    "placement_slots": [
+      { "x": 900, "y": 500 },
+      { "x": 1050, "y": 520 },
+      { "x": 1200, "y": 540 }
+    ]
+  }
+}
