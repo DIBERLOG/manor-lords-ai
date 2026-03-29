@@ -88,22 +88,48 @@ class VisionEngine:
             region.left : region.left + region.width,
         ]
         hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-        mask1 = cv2.inRange(hsv, np.array([0, 70, 90]), np.array([10, 255, 255]))
-        mask2 = cv2.inRange(hsv, np.array([170, 70, 90]), np.array([180, 255, 255]))
-        mask = cv2.bitwise_or(mask1, mask2)
-        text_ready = cv2.bitwise_and(roi, roi, mask=mask)
-        gray = cv2.cvtColor(text_ready, cv2.COLOR_BGR2GRAY)
-        scaled = cv2.resize(gray, None, fx=3.0, fy=3.0, interpolation=cv2.INTER_CUBIC)
-        _, binary = cv2.threshold(scaled, 20, 255, cv2.THRESH_BINARY)
-        text = pytesseract.image_to_string(scaled, config="--psm 6")
-        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        red1 = cv2.inRange(hsv, np.array([0, 80, 90]), np.array([12, 255, 255]))
+        red2 = cv2.inRange(hsv, np.array([168, 80, 90]), np.array([180, 255, 255]))
+        orange = cv2.inRange(hsv, np.array([8, 80, 110]), np.array([28, 255, 255]))
+        white = cv2.inRange(hsv, np.array([0, 0, 145]), np.array([180, 65, 255]))
+        color_mask = cv2.bitwise_or(cv2.bitwise_or(red1, red2), cv2.bitwise_or(orange, white))
+
+        gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+        scaled_gray = cv2.resize(gray, None, fx=3.0, fy=3.0, interpolation=cv2.INTER_CUBIC)
+        adaptive = cv2.adaptiveThreshold(
+            scaled_gray,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY,
+            31,
+            11,
+        )
+
+        scaled_mask = cv2.resize(color_mask, None, fx=3.0, fy=3.0, interpolation=cv2.INTER_NEAREST)
+        kernel = np.ones((3, 3), np.uint8)
+        scaled_mask = cv2.morphologyEx(scaled_mask, cv2.MORPH_CLOSE, kernel, iterations=2)
+        masked = cv2.bitwise_and(adaptive, adaptive, mask=scaled_mask)
+
+        texts = [
+            pytesseract.image_to_string(masked, config="--psm 6"),
+            pytesseract.image_to_string(adaptive, config="--psm 6"),
+        ]
+        return self._normalize_alert_lines(texts)
+
+    def _normalize_alert_lines(self, texts: list[str]) -> list[str]:
         normalized: list[str] = []
-        for line in lines:
-            cleaned = re.sub(r"\s+", " ", line)
-            if len(cleaned) < 3:
-                continue
-            normalized.append(cleaned)
-        return normalized[:5]
+        seen: set[str] = set()
+        for text in texts:
+            for line in text.splitlines():
+                cleaned = re.sub(r"\s+", " ", line).strip(" .,:;|-")
+                if len(cleaned) < 4:
+                    continue
+                key = cleaned.lower()
+                if key in seen:
+                    continue
+                seen.add(key)
+                normalized.append(cleaned)
+        return normalized[:6]
 
     def _read_counter(self, frame: np.ndarray, region: Region) -> tuple[int, float]:
         roi = frame[

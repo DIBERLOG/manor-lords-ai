@@ -246,6 +246,24 @@ class ManorAIGui:
         style.configure("Value.TLabel", background="#201b18", foreground="#ffffff", font=("Consolas", 14))
         style.configure("Accent.TButton", background="#8a4b2f", foreground="#ffffff", padding=(12, 8))
         style.configure("Soft.TButton", background="#302925", foreground="#f6efe9", padding=(12, 8))
+        style.configure(
+            "Treeview",
+            background="#120f0e",
+            foreground="#f4ede8",
+            fieldbackground="#120f0e",
+            bordercolor="#3a302b",
+            rowheight=28,
+        )
+        style.map("Treeview", background=[("selected", "#5f351f")], foreground=[("selected", "#ffffff")])
+        style.configure(
+            "Treeview.Heading",
+            background="#241d19",
+            foreground="#f6efe9",
+            bordercolor="#3a302b",
+            relief="flat",
+            font=("Segoe UI Semibold", 10),
+        )
+        style.map("Treeview.Heading", background=[("active", "#362b25")])
 
     def _build_layout(self) -> None:
         root = self._root

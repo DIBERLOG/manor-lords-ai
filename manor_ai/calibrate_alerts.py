@@ -62,12 +62,17 @@ def _suggest_region(frame: np.ndarray) -> Region | None:
     right = max(box[0] + box[2] for box in boxes)
     bottom = max(box[1] + box[3] for box in boxes)
 
-    padding_x = 24
-    padding_y = 18
-    left = max(0, left - padding_x)
-    top = max(0, top - padding_y)
-    right = min(roi.shape[1], right + padding_x)
-    bottom = min(roi.shape[0], bottom + padding_y)
+    icon_width = right - left
+    icon_height = bottom - top
+    padding_left = max(220, int(icon_width * 1.55))
+    padding_right = max(220, int(icon_width * 1.55))
+    padding_top = max(12, int(icon_height * 0.35))
+    padding_bottom = max(150, int(icon_height * 3.2))
+
+    left = max(0, left - padding_left)
+    top = max(0, top - padding_top)
+    right = min(roi.shape[1], right + padding_right)
+    bottom = min(roi.shape[0], bottom + padding_bottom)
 
     return Region(
         left=search_left + left,
